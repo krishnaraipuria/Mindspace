@@ -87,8 +87,8 @@ export function RoomProvider({ children }) {
         const onConnect = () => { clearTimeout(timer); resolve() }
         const timer = setTimeout(() => {
           socket.off('connect', onConnect)
-          reject(new Error('Cannot reach the server. Check that the backend is running.'))
-        }, 8000)
+          reject(new Error('The server is taking longer than expected to wake up. Please try again in a moment.'))
+        }, 90000)
         socket.once('connect', onConnect)
       }),
     [],

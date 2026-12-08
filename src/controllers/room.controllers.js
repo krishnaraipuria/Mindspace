@@ -5,7 +5,7 @@ import {APIResponse} from "../utils/APIResponse.js";
 import {Room} from "../models/room.models.js";
 import {Member} from "../models/member.models.js";
 import {asyncHandler} from "../utils/asyncHandler.js";
-import {broadcastMembers,cancelPendingRoomDeletion} from "../sockets/room.socket.js";
+import {broadcastMembers,cancelPendingRoomDeletion,removeMemberFromRoom} from "../sockets/room.socket.js";
 
 const verifyHost = async (room, req, hostToken) => {
     if(!hostToken?.trim()){
@@ -34,6 +34,9 @@ const createRoom=asyncHandler(async(req,res)=>{
     }
     if(!req.socketId){
         throw new APIError(400,"Socket ID is required")
+    }
+    if(await Member.exists({socketId:req.socketId})){
+        await removeMemberFromRoom(req.socketId, req.app.get("io"));
     }
     const createRoomId=crypto.randomBytes(4).toString("hex");
     const ownershipToken=crypto.randomBytes(32).toString("hex");

@@ -5,7 +5,7 @@ import CreateRoomForm from './CreateRoomForm'
 import JoinRoomForm from './JoinRoomForm'
 
 export default function Forms({ initialRoomId = '', initialError = '' }) {
-  const { createRoom, joinRoom } = useRoom()
+  const { createRoom, joinRoom, status } = useRoom()
   const navigate = useNavigate()
   const [username, setUsername] = useState(getSavedUsername)
   const [mode, setMode] = useState(initialRoomId ? 'join' : 'create')
@@ -34,8 +34,9 @@ export default function Forms({ initialRoomId = '', initialError = '' }) {
       type="button"
       role="tab"
       aria-selected={mode === id}
+      disabled={busy}
       onClick={() => { setMode(id); setError('') }}
-      className={`h-9 flex-1 rounded-lg text-sm font-medium transition-colors ${mode === id ? 'bg-white shadow-sm' : 'text-muted hover:text-ink'}`}
+      className={`h-9 flex-1 rounded-lg text-sm font-medium transition-colors disabled:cursor-not-allowed ${mode === id ? 'bg-white shadow-sm' : 'text-muted hover:text-ink'}`}
     >
       {label}
     </button>
@@ -63,7 +64,7 @@ export default function Forms({ initialRoomId = '', initialError = '' }) {
       </div>
 
       {mode === 'create' ? (
-        <CreateRoomForm busy={busy} />
+        <CreateRoomForm busy={busy} waitingForServer={status !== 'connected'} />
       ) : (
         <JoinRoomForm roomId={roomId} setRoomId={setRoomId} busy={busy} autoFocus={!!username} />
       )}

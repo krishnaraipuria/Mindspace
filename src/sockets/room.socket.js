@@ -43,6 +43,8 @@ const removeMemberFromRoom=(async(socketId, io)=>{
     console.log("Member deleted for socketId:",socketId);
     const room=await Room.findById(member.roomId);
     if(room){
+        const socket = io?.sockets?.sockets?.get(socketId);
+        if(socket) await socket.leave(room.roomId);
         console.log("Room updated for member:",socketId);
     }
     const remainingMembers=await Member.find({roomId:member.roomId}).countDocuments();
